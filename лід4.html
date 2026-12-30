@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лабораторія фізичних дослідів</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.0/index.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',sans-serif;
+    background:radial-gradient(ellipse at top,#1a2332 0%,#0d1420 100%);
+    color:#e8eef7;
+    min-height:100vh;
+    padding:20px;
+    overflow-x:hidden;
+  }
+  .lab{max-width:1400px;margin:0 auto}
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:24px;flex-wrap:wrap;gap:16px;
+  }
+  .logo{display:flex;align-items:center;gap:14px}
+  .logo-icon{
+    width:48px;height:48px;border-radius:12px;
+    background:linear-gradient(135deg,#4fc3f7,#7e57c2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:24px;box-shadow:0 6px 20px rgba(79,195,247,.35);
+  }
+  .logo h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+  .logo p{font-size:12px;color:#8ea0b8;margin-top:2px}
+  .tabs{display:flex;gap:8px;background:rgba(255,255,255,.04);padding:6px;border-radius:14px;border:1px solid rgba(255,255,255,.06)}
+  .tab{
+    padding:10px 18px;border-radius:10px;cursor:pointer;
+    font-size:14px;font-weight:500;color:#8ea0b8;
+    transition:all .25s;border:none;background:transparent;
+    display:flex;align-items:center;gap:8px;
+  }
+  .tab:hover{color:#e8eef7}
+  .tab.active{
+    background:linear-gradient(135deg,#4fc3f7,#7e57c2);
+    color:#fff;box-shadow:0 4px 14px rgba(79,195,247,.3);
+  }
+  .tab .num{
+    width:22px;height:22px;border-radius:6px;
+    background:rgba(255,255,255,.18);font-size:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .main{
+    display:grid;grid-template-columns:1.3fr 1fr;gap:20px;
+  }
+  @media(max-width:980px){.main{grid-template-columns:1fr}}
+  .stage{
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px;padding:20px;
+    position:relative;overflow:hidden;
+  }
+  .stage::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 20%,rgba(79,195,247,.08),transparent 50%);
+    pointer-events:none;
+  }
+  .stage-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;position:relative;z-index:1;
+  }
+  .stage-title{font-size:15px;font-weight:600;color:#cfd9e8}
+  .stage-badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    padding:4px 10px;border-radius:20px;
+    background:rgba(79,195,247,.12);color:#4fc3f7;
+    border:1px solid rgba(79,195,247,.25);
+  }
+  canvas{
+    width:100%;height:480px;display:block;border-radius:14px;
+    background:linear-gradient(180deg,#0a1220 0%,#131f30 100%);
+  }
+  .controls{
+    display:flex;gap:10px;margin-top:16px;align-items:center;
+    flex-wrap:wrap;
+  }
+  .btn{
+    padding:11px 20px;border-radius:10px;border:none;
+    font-family:inherit;font-size:14px;font-weight:500;
+    cursor:pointer;transition:all .2s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,#4fc3f7,#29b6f6);
+    color:#0a1220;box-shadow:0 4px 14px rgba(79,195,247,.3);
+  }
+  .btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,195,247,.45)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#cfd9e8;border:1px solid rgba(255,255,255,.1)}
+  .btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.1)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .progress{
+    flex:1;min-width:150px;
+    height:6px;background:rgba(255,255,255,.06);
+    border-radius:10px;overflow:hidden;
+  }
+  .progress-bar{
+    height:100%;background:linear-gradient(90deg,#4fc3f7,#7e57c2);
+    transition:width .4s;border-radius:10px;
+  }
+  .panel{
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:20px;padding:22px;
+    display:flex;flex-direction:column;
+  }
+  .panel-head{margin-bottom:18px}
+  .panel-head h2{font-size:18px;font-weight:600;margin-bottom:6px}
+  .panel-head p{font-size:13px;color:#8ea0b8;line-height:1.55}
+  .steps{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:440px;padding-right:4px}
+  .steps::-webkit-scrollbar{width:6px}
+  .steps::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+  .step{
+    padding:14px 16px;border-radius:12px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.06);
+    display:flex;gap:12px;align-items:flex-start;
+    transition:all .3s;cursor:pointer;
+  }
+  .step:hover{background:rgba(255,255,255,.05)}
+  .step.active{
+    background:linear-gradient(135deg,rgba(79,195,247,.12),rgba(126,87,194,.08));
+    border-color:rgba(79,195,247,.4);
+    box-shadow:0 4px 16px rgba(79,195,247,.12);
+  }
+  .step.done{opacity:.55}
+  .step-num{
+    min-width:28px;height:28px;border-radius:8px;
+    background:rgba(255,255,255,.08);color:#8ea0b8;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;
+    transition:all .3s;
+  }
+  .step.active .step-num{background:linear-gradient(135deg,#4fc3f7,#7e57c2);color:#fff}
+  .step.done .step-num{background:rgba(102,187,106,.2);color:#66bb6a}
+  .step-body h3{font-size:14px;font-weight:600;margin-bottom:4px}
+  .step-body p{font-size:12.5px;color:#a5b5cc;line-height:1.55}
+  .step-body .hint{
+    margin-top:8px;padding:8px 10px;border-radius:8px;
+    background:rgba(255,213,79,.08);border-left:2px solid #ffd54f;
+    font-size:11.5px;color:#ffd54f;line-height:1.5;
+  }
+  .info{
+    margin-top:16px;padding:14px;border-radius:12px;
+    background:rgba(126,87,194,.08);border:1px solid rgba(126,87,194,.2);
+    font-size:12.5px;line-height:1.6;color:#cfd9e8;
+  }
+  .info b{color:#ce93d8}
+  .timer{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 10px;border-radius:20px;
+    background:rgba(255,213,79,.15);color:#ffd54f;
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    margin-top:6px;
+  }
+</style>
+</head>
+<body>
+<div class="lab">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧊</div>
+      <div>
+        <h1>Лабораторія фізичних дослідів</h1>
+        <p>Інтерактивна симуляція · фізика плавання та танення</p>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-exp="2"><span class="num">2</span>Риболовля без гачка</button>
+      <button class="tab" data-exp="3"><span class="num">3</span>Крижана археологія</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-title" id="stageTitle">Дослід 2 · Фізична риболовля без гачка</div>
+        <div class="stage-badge" id="stageBadge">КРОК 1 / 6</div>
+      </div>
+      <canvas id="cv" width="800" height="480"></canvas>
+      <div class="controls">
+        <button class="btn btn-ghost" id="btnPrev">← Назад</button>
+        <button class="btn btn-primary" id="btnNext">Далі →</button>
+        <button class="btn btn-ghost" id="btnReset">↻ Скинути</button>
+        <div class="progress"><div class="progress-bar" id="progBar" style="width:16.6%"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="panelTitle">Хід досліду</h2>
+        <p id="panelDesc">Виконуйте кроки разом із педагогом. Анімація синхронізується з вашими діями.</p>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="info" id="infoBox"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+
+// ====== ДАНІ ДОСЛІДІВ ======
+const experiments = {
+  2: {
+    title: 'Дослід 2 · Фізична риболовля без гачка',
+    panelTitle: 'Фізична риболовля без гачка',
+    panelDesc: 'Піднімаємо кубик льоду ниткою, не торкаючись його руками. Секрет — у солі!',
+    info: '<b>Фізика явища:</b> Сіль знижує температуру замерзання води. Тонка плівка під ниткою тане, а коли розсіл розбавляється — вода знову замерзає навколо волокон, фіксуючи «вудку» на «рибці».',
+    steps: [
+      {t:'Налийте воду у склянку',d:'Наповніть прозору склянку водою на 2/3 об\'єму.',h:'Вода — прозоре середовище, у якому ми будемо працювати.'},
+      {t:'Покладіть кубик льоду',d:'Обережно опустіть кубик льоду у воду. Він плаває на поверхні.',h:'Густина льоду (~917 кг/м³) менша за густину води (~1000 кг/м³) — тому він тримається на поверхні.'},
+      {t:'Спробуйте підняти лід ниткою (без солі)',d:'Опустіть змочену нитку на лід і спробуйте підняти. Нитка ковзає — нічого не виходить!',h:'Контрольна спроба: змочена нитка не створює достатнього зчеплення з гладеньким льодом.'},
+      {t:'Посипте дрібку солі на лід і нитку',d:'Насипте трохи солі на поверхню льоду там, де лежить нитка.',h:'Сіль починає локально розчинятися у тонкій плівці води на поверхні льоду.'},
+      {t:'Зачекайте 30–60 секунд',d:'Відбувається фізико-хімічний процес: сіль знижує точку замерзання, лід локально тане, а потім знову замерзає навколо нитки.',h:'Утворений розсіл розбавляється навколишньою водою й охолоджується масою льоду.'},
+      {t:'Підніміть нитку — лід піднявся!',d:'Обережно потягніть нитку вгору. Кубик льоду міцно приморозився до неї — «рибка» спіймана!',h:'Вода замерзла навколо волокон нитки, утворивши міцне з\'єднання. Дослід успішний!'}
+    ]
+  },
+  3: {
+    title: 'Дослід 3 · Крижана археологія',
+    panelTitle: 'Крижана археологія',
+    panelDesc: 'Дістанемо «скам\'янілість» з крижаного полону, використовуючи сіль як інструмент археолога.',
+    info: '<b>Фізика явища:</b> Сольовий розчин знижує температуру плавлення льоду. Археолог-початківець обережно «розкопує» кригу, не пошкоджуючи цінний предмет всередині.',
+    steps: [
+      {t:'Підготуйте крижану брилу',d:'Перед вами — шматок льоду, всередині якого вмерзла «скам\'янілість» (мушля).',h:'Лід тут — аналог гірської породи, а мушля — знахідка археолога.'},
+      {t:'Покладіть брилу на тарілку',d:'Обережно розмістіть крижану брилу на плоскій тарілці.',h:'Тарілка збереже талу воду — справжній археолог теж дбає про чистоту розкопу.'},
+      {t:'Посипте сіль на поверхню льоду',d:'Насипте сіль рівномірно на верхню частину брили.',h:'Сіль починає діяти: лід у місцях контакту інтенсивно тане.'},
+      {t:'Спостерігайте танення льоду',d:'Лід поступово зменшується, звільняючи скам\'янілість. Рідина стікає у тарілку.',h:'Процес танення прискорюється — сіль «прокладає шлях» крізь кригу.'},
+      {t:'Дістаньте скам\'янілість',d:'Коли лід достатньо розтанув, обережно витягніть мушлю пінцетом.',h:'Розкоп завершено! Знахідка ціла й неушкоджена. Вітаємо, юний археологу!'}
+    ]
+  }
+};
+
+// ====== СТАН ======
+let currentExp = 2;
+let currentStep = 0;
+let animTime = 0;
+let lastTS = 0;
+let saltParticles = [];
+let bubbles = [];
+let waterLevel = 0; // 0..1
+let iceY = 0; // позиція льоду (0 = на поверхні)
+let stringY = 0; // 0 = над льодом, 1 = на льоду
+let iceLift = 0; // підняття льоду (0..1)
+let iceSize = 1; // розмір льоду для досліду 3
+let fossilRevealed = 0; // 0..1
+let fossilY = 0;
+let waitTimer = 0; // для кроку очікування
+let waitTotal = 6; // секунд
+let isWaiting = false;
+let meltProgress = 0; // 0..1 для досліду 3
+
+// ====== UI ======
+const stepsEl = document.getElementById('steps');
+const infoBox = document.getElementById('infoBox');
+const stageTitle = document.getElementById('stageTitle');
+const stageBadge = document.getElementById('stageBadge');
+const panelTitle = document.getElementById('panelTitle');
+const panelDesc = document.getElementById('panelDesc');
+const progBar = document.getElementById('progBar');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnReset = document.getElementById('btnReset');
+
+function renderSteps(){
+  const exp = experiments[currentExp];
+  stepsEl.innerHTML = '';
+  exp.steps.forEach((s,i)=>{
+    const el = document.createElement('div');
+    el.className = 'step' + (i===currentStep?' active':'') + (i<currentStep?' done':'');
+    el.innerHTML = `
+      <div class="step-num">${i<currentStep?'✓':(i+1)}</div>
+      <div class="step-body">
+        <h3>${s.t}</h3>
+        <p>${s.d}</p>
+        ${i===currentStep?`<div class="hint">💡 ${s.h}</div>`:''}
+      </div>`;
+    el.onclick = ()=>{currentStep=i;resetAnimState();renderAll();};
+    stepsEl.appendChild(el);
+  });
+  // scroll active into view
+  const active = stepsEl.querySelector('.step.active');
+  if(active) active.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderHeader(){
+  const exp = experiments[currentExp];
+  stageTitle.textContent = exp.title;
+  stageBadge.textContent = `КРОК ${currentStep+1} / ${exp.steps.length}`;
+  panelTitle.textContent = exp.panelTitle;
+  panelDesc.textContent = exp.panelDesc;
+  infoBox.innerHTML = exp.info;
+  progBar.style.width = ((currentStep+1)/exp.steps.length*100)+'%';
+  btnPrev.disabled = currentStep===0;
+  btnNext.disabled = currentStep===exp.steps.length-1;
+}
+
+function renderAll(){
+  renderHeader();
+  renderSteps();
+}
+
+// ====== ПЕРЕМИКАННЯ ======
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    currentExp = parseInt(t.dataset.exp);
+    currentStep = 0;
+    resetAnimState();
+    renderAll();
+  };
+});
+
+btnPrev.onclick = ()=>{if(currentStep>0){currentStep--;resetAnimState();renderAll();}};
+btnNext.onclick = ()=>{
+  const exp = experiments[currentExp];
+  if(currentStep<exp.steps.length-1){currentStep++;resetAnimState();renderAll();}
+};
+btnReset.onclick = ()=>{currentStep=0;resetAnimState();renderAll();};
+
+function resetAnimState(){
+  saltParticles = [];
+  bubbles = [];
+  isWaiting = false;
+  waitTimer = 0;
+  // встановити початкові значення для поточного кроку
+  if(currentExp===2){
+    waterLevel = currentStep>=0?1:0;
+    iceY = currentStep>=1?0:-1; // 0 = на поверхні
+    stringY = currentStep>=2?1:0;
+    iceLift = currentStep>=5?1:0;
+    if(currentStep===3){
+      // генеруємо сіль
+      for(let i=0;i<40;i++){
+        saltParticles.push({
+          x:W/2-40+Math.random()*80,
+          y:-20-Math.random()*100,
+          vy:1+Math.random()*1.5,
+          vx:(Math.random()-.5)*.5,
+          size:1.5+Math.random()*1.5,
+          settled:false
+        });
+      }
+    }
+    if(currentStep===4){isWaiting=true;waitTimer=0;}
+  } else {
+    iceSize = currentStep>=3?Math.max(0.2,1-(currentStep-2)*0.35):1;
+    fossilRevealed = currentStep>=4?1:(currentStep>=3?0.5:0);
+    meltProgress = currentStep>=3?Math.min(1,(currentStep-2)*0.4):0;
+  }
+}
+
+// ====== АНІМАЦІЯ ======
+function drawGlass(x,y,w,h,waterLvl){
+  // склянка
+  ctx.save();
+  // задня стінка
+  ctx.strokeStyle = 'rgba(180,220,255,.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x,y);ctx.lineTo(x+10,y+h);
+  ctx.lineTo(x+w-10,y+h);ctx.lineTo(x+w,y);
+  ctx.stroke();
+  
+  // вода
+  if(waterLvl>0){
+    const wy = y+h - waterLvl*(h-10);
+    const wx1 = x + 10*(1-waterLvl)+3;
+    const wx2 = x+w - 10*(1-waterLvl)-3;
+    const grad = ctx.createLinearGradient(0,wy,0,y+h);
+    grad.addColorStop(0,'rgba(100,180,240,.45)');
+    grad.addColorStop(1,'rgba(40,100,180,.65)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(wx1,wy);
+    // хвилі
+    const t = animTime*2;
+    for(let i=0;i<=20;i++){
+      const px = wx1 + (wx2-wx1)*(i/20);
+      const py = wy + Math.sin(t+i*0.5)*1.5;
+      ctx.lineTo(px,py);
+    }
+    ctx.lineTo(wx2,y+h-3);
+    ctx.lineTo(wx1,y+h-3);
+    ctx.closePath();
+    ctx.fill();
+    
+    // бульбашки
+    bubbles.forEach(b=>{
+      ctx.fillStyle = `rgba(200,230,255,${b.a})`;
+      ctx.beginPath();
+      ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      ctx.fill();
+    });
+  }
+  
+  // передня стінка (блик)
+  ctx.strokeStyle = 'rgba(255,255,255,.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x+8,y+10);ctx.lineTo(x+14,y+h-10);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawIce(cx,cy,size,lifted){
+  const s = 50*size;
+  const yOff = lifted?-80:0;
+  const y = cy+yOff;
+  // тінь
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.2)';
+  ctx.beginPath();
+  ctx.ellipse(cx,cy+25,s*.6,6,0,0,Math.PI*2);
+  ctx.fill();
+  
+  // кубик льоду
+  const grad = ctx.createLinearGradient(cx-s,y-s,cx+s,y+s);
+  grad.addColorStop(0,'rgba(220,240,255,.95)');
+  grad.addColorStop(.5,'rgba(180,220,250,.85)');
+  grad.addColorStop(1,'rgba(140,200,240,.9)');
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = 'rgba(255,255,255,.8)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.rect(cx-s,y-s,s*2,s*2);
+  ctx.fill();
+  ctx.stroke();
+  
+  // блик
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.beginPath();
+  ctx.moveTo(cx-s+8,y-s+8);
+  ctx.lineTo(cx-s+20,y-s+8);
+  ctx.lineTo(cx-s+8,y-s+20);
+  ctx.closePath();
+  ctx.fill();
+  
+  // тріщини
+  ctx.strokeStyle = 'rgba(100,150,200,.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx-s*.3,y-s*.5);ctx.lineTo(cx+s*.2,y+s*.3);
+  ctx.moveTo(cx+s*.4,y-s*.4);ctx.lineTo(cx-s*.1,y+s*.5);
+  ctx.stroke();
+  ctx.restore();
+  return {cx,y,s};
+}
+
+function drawString(cx,iceTopY,stringDown){
+  // нитка: від верху до льоду
+  const topY = 40;
+  const botY = stringDown?iceTopY:topY+100;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(240,240,240,.85)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(cx,topY);
+  // невеликий провис
+  const midY = (topY+botY)/2;
+  ctx.quadraticCurveTo(cx+8,midY,cx,botY);
+  ctx.stroke();
+  // вузлик/петля
+  ctx.fillStyle = '#f0f0f0';
+  ctx.beginPath();
+  ctx.arc(cx,botY,3,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSaltParticles(){
+  saltParticles.forEach(p=>{
+    if(p.settled){
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.fillRect(p.x,p.y,p.size,p.size);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fill();
+    }
+  });
+}
+
+function drawFossil(cx,cy,reveal){
+  // мушля
+  const scale = .5 + reveal*.5;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.scale(scale,scale);
+  ctx.globalAlpha = Math.min(1,reveal*2);
+  // спіраль мушлі
+  ctx.fillStyle = '#d4a574';
+  ctx.strokeStyle = '#8b5a2b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0,0,25,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+  // лінії спіралі
+  ctx.strokeStyle = '#6b3f1d';
+  ctx.lineWidth = 1.5;
+  for(let i=0;i<4;i++){
+    ctx.beginPath();
+    ctx.arc(-3,-3,8+i*5,0.3+i*.2,Math.PI*1.5+i*.1);
+    ctx.stroke();
+  }
+  // центр
+  ctx.fillStyle = '#6b3f1d';
+  ctx.beginPath();
+  ctx.arc(-5,-5,3,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawIceBlock3(cx,cy,size,melt){
+  const w = 140*size;
+  const h = 110*size;
+  ctx.save();
+  // тінь
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath();
+  ctx.ellipse(cx,cy+h/2+8,w*.6,8,0,0,Math.PI*2);
+  ctx.fill();
+  
+  // брила
+  const grad = ctx.createLinearGradient(cx-w,cy-h,cx+w,cy+h);
+  grad.addColorStop(0,'rgba(230,245,255,.95)');
+  grad.addColorStop(.5,'rgba(180,220,250,.85)');
+  grad.addColorStop(1,'rgba(140,200,240,.9)');
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = 'rgba(255,255,255,.7)';
+  ctx.lineWidth = 2;
+  // нерівні краї при таненні
+  ctx.beginPath();
+  const pts = 12;
+  for(let i=0;i<=pts;i++){
+    const a = (i/pts)*Math.PI*2;
+    const rx = w + Math.sin(a*3+melt*5)*melt*8;
+    const ry = h + Math.cos(a*2+melt*3)*melt*6;
+    const px = cx + Math.cos(a)*rx;
+    const py = cy + Math.sin(a)*ry;
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  
+  // блик
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.beginPath();
+  ctx.ellipse(cx-w*.4,cy-h*.4,w*.2,h*.15,-.5,0,Math.PI*2);
+  ctx.fill();
+  
+  // краплі при таненні
+  if(melt>0.2){
+    ctx.fillStyle = 'rgba(100,180,240,.6)';
+    for(let i=0;i<5;i++){
+      const dx = Math.sin(i*1.3+melt*2)*w*.8;
+      const dy = h/2 + (melt-.2)*40 + i*3;
+      ctx.beginPath();
+      ctx.ellipse(cx+dx,cy+dy,3,5,0,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  return {w,h};
+}
+
+function drawPlate(cx,cy){
+  ctx.save();
+  // тарілка
+  ctx.fillStyle = 'rgba(220,220,230,.9)';
+  ctx.strokeStyle = 'rgba(150,150,170,.8)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(cx,cy,180,25,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+  // внутрішній овал
+  ctx.strokeStyle = 'rgba(150,150,170,.5)';
+  ctx.beginPath();
+  ctx.ellipse(cx,cy-2,150,18,0,0,Math.PI*2);
+  ctx.stroke();
+  // калюжа води
+  ctx.fillStyle = 'rgba(100,180,240,.35)';
+  ctx.beginPath();
+  ctx.ellipse(cx,cy-2,140,15,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawTweezers(cx,cy,open){
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.strokeStyle = '#c0c0c8';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  // ліва половина
+  ctx.beginPath();
+  ctx.moveTo(-10-open*3,-40);
+  ctx.lineTo(-3,0);
+  ctx.stroke();
+  // права половина
+  ctx.beginPath();
+  ctx.moveTo(10+open*3,-40);
+  ctx.lineTo(3,0);
+  ctx.stroke();
+  // ручка
+  ctx.strokeStyle = '#8a8a94';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-10-open*3,-40);ctx.lineTo(-15,-60);
+  ctx.moveTo(10+open*3,-40);ctx.lineTo(15,-60);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLabel(text,x,y,color){
+  ctx.save();
+  ctx.font = '13px Inter';
+  ctx.fillStyle = color||'rgba(200,220,240,.85)';
+  ctx.textAlign = 'center';
+  ctx.fillText(text,x,y);
+  ctx.restore();
+}
+
+// ====== ГОЛОВНИЙ ЦИКЛ ДОСЛІДУ 2 ======
+function renderExp2(dt){
+  // фон лабораторного столу
+  ctx.fillStyle = '#0a1220';
+  ctx.fillRect(0,0,W,H);
+  
+  // стіл
+  const tableGrad = ctx.createLinearGradient(0,H-80,0,H);
+  tableGrad.addColorStop(0,'#2a1f18');
+  tableGrad.addColorStop(1,'#1a130d');
+  ctx.fillStyle = tableGrad;
+  ctx.fillRect(0,H-80,W,80);
+  ctx.strokeStyle = 'rgba(255,255,255,.05)';
+  ctx.beginPath();ctx.moveTo(0,H-80);ctx.lineTo(W,H-80);ctx.stroke();
+  
+  // склянка
+  const gx = W/2-100, gy = 120, gw = 200, gh = 320;
+  const waterTarget = 1;
+  waterLevel += (waterTarget-waterLevel)*0.05;
+  drawGlass(gx,gy,gw,gh,waterLevel);
+  
+  // лід
+  const iceCx = W/2;
+  const surfaceY = gy+gh - waterLevel*(gh-10) + 20;
+  let iceTopY = surfaceY;
+  if(currentStep>=1){
+    iceY += (0-iceY)*0.08;
+    const ice = drawIce(iceCx,surfaceY,1,currentStep>=5);
+    iceTopY = ice.y - ice.s;
+    
+    // нитка
+    if(currentStep>=2){
+      stringY += (1-stringY)*0.08;
+      const stringDown = stringY>0.5;
+      drawString(iceCx,iceTopY,stringDown);
+    }
+    
+    // сіль
+    if(currentStep>=3){
+      if(saltParticles.length===0 && currentStep===3){
+        for(let i=0;i<40;i++){
+          saltParticles.push({
+            x:iceCx-30+Math.random()*60,
+            y:gy-30-Math.random()*60,
+            vy:1.5+Math.random()*1.5,
+            vx:(Math.random()-.5)*.8,
+            size:1.5+Math.random()*1.5,
+            settled:false
+          });
+        }
+      }
+      saltParticles.forEach(p=>{
+        if(!p.settled){
+          p.y += p.vy;
+          p.x += p.vx;
+          if(p.y >= surfaceY-5){
+            p.settled = true;
+            p.y = surfaceY-3;
+          }
+        }
+      });
+      drawSaltParticles();
+      
+      // на кроці 4+ сіль "розчиняється"
+      if(currentStep>=4){
+        saltParticles.forEach(p=>{
+          p.size *= 0.985;
+        });
+        saltParticles = saltParticles.filter(p=>p.size>0.3);
+      }
+    }
+    
+    // бульбашки
+    if(Math.random()<0.1){
+      bubbles.push({
+        x:gx+20+Math.random()*(gw-40),
+        y:gy+gh-20,
+        r:1+Math.random()*2,
+        a:.5,
+        vy:-.5-Math.random()*.5
+      });
+    }
+    bubbles.forEach(b=>{
+      b.y += b.vy;
+      b.a *= 0.99;
+    });
+    bubbles = bubbles.filter(b=>b.y>surfaceY && b.a>0.05);
+  }
+  
+  // підняття льоду на кроці 5
+  if(currentStep>=5){
+    iceLift += (1-iceLift)*0.04;
+  } else {
+    iceLift = 0;
+  }
+  
+  // підказки-мітки
+  if(currentStep===0){
+    drawLabel('📏 Наливаємо воду',W/2,80,'#4fc3f7');
+  }
+  if(currentStep===1){
+    drawLabel('🧊 Кубик льоду',W/2,80,'#4fc3f7');
+  }
+  if(currentStep===2){
+    drawLabel('🧵 Нитка без солі — не тримає!',W/2,80,'#ffd54f');
+  }
+  if(currentStep===3){
+    drawLabel('🧂 Посипаємо сіллю',W/2,80,'#ffd54f');
+  }
+  if(currentStep===4){
+    isWaiting = true;
+    waitTimer += dt;
+    const remain = Math.max(0,waitTotal-waitTimer);
+    drawLabel(`⏳ Чекаємо ${remain.toFixed(1)} с...`,W/2,80,'#ffd54f');
+    // мерехтіння льоду — процес замерзання
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,213,79,${.3+Math.sin(animTime*4)*.2})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(iceCx,surfaceY,60+Math.sin(animTime*3)*5,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+    if(waitTimer>=waitTotal){
+      isWaiting = false;
+    }
+  }
+  if(currentStep===5){
+    drawLabel('✅ Рибка спіймана!',W/2,80,'#66bb6a');
+  }
+}
+
+// ====== ГОЛОВНИЙ ЦИКЛ ДОСЛІДУ 3 ======
+function renderExp3(dt){
+  ctx.fillStyle = '#0a1220';
+  ctx.fillRect(0,0,W,H);
+  
+  // стіл
+  const tableGrad = ctx.createLinearGradient(0,H-80,0,H);
+  tableGrad.addColorStop(0,'#2a1f18');
+  tableGrad.addColorStop(1,'#1a130d');
+  ctx.fillStyle = tableGrad;
+  ctx.fillRect(0,H-80,W,80);
+  
+  const cx = W/2, cy = H-180;
+  
+  // тарілка
+  drawPlate(cx,cy+60);
+  
+  // танення
+  if(currentStep>=2){
+    meltProgress += (Math.min(1,(currentStep-1)*0.4)-meltProgress)*0.02;
+    if(currentStep>=3){
+      meltProgress += (1-meltProgress)*0.015;
+    }
+  }
+  
+  iceSize = 1 - meltProgress*0.75;
+  
+  // брила льоду
+  const block = drawIceBlock3(cx,cy,iceSize,meltProgress);
+  
+  // скам'янілість всередині
+  if(currentStep>=0){
+    const reveal = currentStep>=4?1:(currentStep>=3?meltProgress:0);
+    drawFossil(cx,cy,reveal);
+  }
+  
+  // сіль
+  if(currentStep===2){
+    if(saltParticles.length<30 && Math.random()<0.3){
+      saltParticles.push({
+        x:cx-60+Math.random()*120,
+        y:cy-150-Math.random()*50,
+        vy:2+Math.random()*1.5,
+        vx:(Math.random()-.5)*.5,
+        size:1.5+Math.random()*1.5,
+        settled:false
+      });
+    }
+    saltParticles.forEach(p=>{
+      if(!p.settled){
+        p.y += p.vy;
+        p.x += p.vx;
+        if(p.y >= cy-50*iceSize){
+          p.settled = true;
+          p.y = cy-50*iceSize;
+        }
+      }
+    });
+    drawSaltParticles();
+    // розчинення
+    saltParticles.forEach(p=>{if(p.settled)p.size*=0.98;});
+    saltParticles = saltParticles.filter(p=>p.size>0.3);
+  }
+  
+  // пінцет на останньому кроці
+  if(currentStep>=4){
+    const tweezY = cy - 80 - Math.sin(animTime*2)*5;
+    drawTweezers(cx,tweezY,currentStep===4?0.3:0);
+  }
+  
+  // підписи
+  if(currentStep===0) drawLabel('🧊 Крижана брила зі скам\'янілістю',cx,60,'#4fc3f7');
+  if(currentStep===1) drawLabel('🍽️ На тарілці',cx,60,'#4fc3f7');
+  if(currentStep===2) drawLabel('🧂 Посипаємо сіллю',cx,60,'#ffd54f');
+  if(currentStep===3){
+    const pct = Math.round(meltProgress*100);
+    drawLabel(`💧 Танення: ${pct}%`,cx,60,'#ffd54f');
+  }
+  if(currentStep===4) drawLabel('🔍 Дістаємо скам\'янілість',cx,60,'#66bb6a');
+}
+
+// ====== LOOP ======
+function loop(ts){
+  const dt = Math.min(.05,(ts-lastTS)/1000);
+  lastTS = ts;
+  animTime += dt;
+  
+  if(currentExp===2) renderExp2(dt);
+  else renderExp3(dt);
+  
+  requestAnimationFrame(loop);
+}
+
+// ====== INIT ======
+resetAnimState();
+renderAll();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
